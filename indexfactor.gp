@@ -2,6 +2,26 @@
 \\ Polynomial Selection Helpers
 \\ ============================================================================
 
+getmonicindexpoly(n, m, d, s = 1) =
+{
+  my(L = matid(d + 1), c0, c1, W, S, f);
+  L[1, 1] = n^2;
+  L[1, 2] = -n * (m % n);
+  L[2, 2] = n;
+  for(i = 3, d + 1,
+    c1 = lift(-(i - 1) * Mod(m, n)^(i - 2));
+    c0 = lift(-Mod(m, n^2)^(i - 1) - c1 * Mod(m, n^2));
+    L[1, i] = c0;
+    L[2, i] = c1;
+  );
+  W = d * n^2 * max(1, s)^(d - 1);
+  S = matdiagonal(concat(vector(d, i, s^(i - 1)), W));
+  L *= qflll(S * L);
+  f = sum(i = 0, d, L[i + 1, d + 1] * x^i);
+  if(pollead(f) < 0, f = -f);
+  return(f);
+}
+
 getdiscpolyf(n, m, d, s = 1) =
 {
   my(L = matid(d + 1), f);
